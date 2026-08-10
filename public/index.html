@@ -113,6 +113,8 @@ em,.it{font-style:italic}
   backdrop-filter:blur(10px) saturate(140%);
   border-bottom:1px solid var(--rule);
 }
+/* Distraction-free landing page (bio-link funnel): hide primary nav */
+body.chromeless .site-head{display:none}
 .head-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:66px}
 .brand{
   font-family:var(--body);font-size:.78rem;font-weight:600;letter-spacing:.24em;
@@ -450,6 +452,47 @@ em,.it{font-style:italic}
 .sub-note{margin-top:1rem;font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;color:#6C7880;text-transform:uppercase}
 
 /* ============================================================
+   LEAD MAGNET MODAL
+   ============================================================ */
+.magnet-modal{
+  position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;
+  padding:1.5rem;
+}
+.magnet-modal.open{display:flex}
+.magnet-overlay{position:absolute;inset:0;background:rgba(10,13,15,.8);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.magnet-dialog{
+  position:relative;z-index:1;max-width:620px;width:100%;
+  background:var(--surface);border:1px solid var(--rule);border-radius:3px;
+  box-shadow:0 50px 100px -20px rgba(0,0,0,.7);
+  display:grid;grid-template-columns:110px minmax(0,1fr);gap:1.75rem;
+  padding:2.25rem 2rem;
+  opacity:0;transform:translateY(14px) scale(.98);
+  transition:opacity .3s var(--ease),transform .3s var(--ease);
+}
+.magnet-modal.open .magnet-dialog{opacity:1;transform:none}
+.magnet-close{
+  position:absolute;top:.7rem;right:.7rem;width:30px;height:30px;
+  display:flex;align-items:center;justify-content:center;
+  background:none;border:1px solid var(--rule);border-radius:2px;color:var(--muted);
+  font-size:1.25rem;line-height:1;cursor:pointer;
+  transition:color .2s var(--ease),border-color .2s var(--ease);
+}
+.magnet-close:hover{color:var(--cream);border-color:var(--muted)}
+.magnet-cover img{
+  width:100%;aspect-ratio:2/3;object-fit:cover;border:1px solid var(--rule);border-radius:2px;
+  display:block;box-shadow:0 20px 40px -18px rgba(0,0,0,.8);
+}
+.magnet-title{
+  font-family:var(--display);font-style:italic;font-weight:400;
+  font-size:clamp(1.1rem,.95rem + 1vw,1.45rem);line-height:1.32;margin-top:.6rem;
+}
+.magnet-body .blurb{color:var(--muted);margin-top:.9rem;font-size:.92rem}
+@media (max-width:600px){
+  .magnet-dialog{grid-template-columns:1fr;padding:2rem 1.5rem}
+  .magnet-cover{width:88px;margin:0 auto}
+}
+
+/* ============================================================
    CONTACT FORM
    ============================================================ */
 .form{max-width:640px;display:grid;gap:1.6rem;margin-top:2.5rem}
@@ -506,8 +549,9 @@ em,.it{font-style:italic}
       <span></span><span></span><span></span>
     </button>
     <nav class="nav" id="nav" aria-label="Primary">
-      <a href="#/stories" data-nav="stories">Stories</a>
-      <a href="#/about"   data-nav="about">About</a>
+      <a href="#/stories"  data-nav="stories">Stories</a>
+      <a href="#/dispatch" data-nav="dispatch">Dispatch</a>
+      <a href="#/about"    data-nav="about">About</a>
     </nav>
   </div>
 </header>
@@ -549,6 +593,29 @@ em,.it{font-style:italic}
         <span class="cl-title">Leaving Arizona</span>
         <span class="cl-meta">Rhythm &amp; Bones Press · 2020</span>
       </a>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top:clamp(2rem,5vw,3rem)">
+    <div class="wrap">
+      <div class="feature">
+        <div class="cover-slot rv">
+          <img class="cover-img" src="/the-fence-cover.jpg" alt="Cover of The Fence, a short story by J. Edward Hunter" style="object-position:top">
+        </div>
+
+        <div class="feature-body rv" style="--d:120ms">
+          <p class="eyebrow">Free short story</p>
+          <h2 class="title h2">A pawn shop burglary turns deadly when a stolen item ends up in the wrong hands.</h2>
+          <p class="blurb">Get <em>The Fence</em> — an exclusive dark Southwestern crime story by J. Edward Hunter — free when you join the dispatch for new fiction, craft notes, and regional suspense.</p>
+          <div class="subscribe" style="margin-top:1.6rem">
+            <form class="kit-form sub-form" novalidate>
+              <input type="email" class="kit-email" placeholder="you@example.com" aria-label="Email address" autocomplete="email" required>
+              <button class="btn" type="submit">Send Me the Free Story <span class="arw" aria-hidden="true">→</span></button>
+            </form>
+            <p class="sub-note kit-msg" aria-live="polite">No spam. Unsubscribe anytime.</p>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -627,23 +694,6 @@ em,.it{font-style:italic}
 
       <div class="sec-foot rv">
         <a class="tlink" href="https://newsletter.jedwardhunter.com" target="_blank" rel="noopener">View all posts on Substack <span class="arw" aria-hidden="true">→</span></a>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec">
-    <div class="wrap">
-      <div class="sec-head rv">
-        <p class="eyebrow">Newsletter</p>
-        <h2 class="h2">Stay in the loop</h2>
-        <p class="sub">New fiction, craft insights, and dispatches from the writing life — sent when there's something worth sending.</p>
-      </div>
-      <div class="subscribe rv" style="--d:100ms">
-        <form id="kit-form" class="sub-form" novalidate>
-          <input type="email" id="kit-email" placeholder="you@example.com" aria-label="Email address" autocomplete="email" required>
-          <button class="btn" type="submit">Subscribe <span class="arw" aria-hidden="true">→</span></button>
-        </form>
-        <p class="sub-note" id="kit-msg" aria-live="polite"></p>
       </div>
     </div>
   </section>
@@ -824,14 +874,13 @@ em,.it{font-style:italic}
         <p class="sub">Craft insights, dark fiction recommendations, and updates from the Southwest. Sent when there's something worth sending.</p>
       </div>
 
-      <!-- EMBED SLOT: replace with the Substack iframe, styled to match -->
       <div class="subscribe rv" style="--d:100ms">
         <p class="mono" style="text-transform:uppercase">Subscribe by email</p>
-        <div class="sub-form">
-          <input type="email" placeholder="you@example.com" aria-label="Email address">
-          <button class="btn" type="button">Subscribe</button>
-        </div>
-        <p class="sub-note">Placeholder — replace with Substack embed. No spam, unsubscribe anytime.</p>
+        <form class="kit-form sub-form" novalidate>
+          <input type="email" class="kit-email" placeholder="you@example.com" aria-label="Email address" autocomplete="email" required>
+          <button class="btn" type="submit">Subscribe <span class="arw" aria-hidden="true">→</span></button>
+        </form>
+        <p class="sub-note kit-msg" aria-live="polite">New subscribers get "The Fence" free. No spam, unsubscribe anytime.</p>
       </div>
 
       <div class="sec-foot rv" style="--d:160ms">
@@ -862,6 +911,36 @@ em,.it{font-style:italic}
           <span class="cx">Why the first draft is the flow state and everything after it is a different discipline entirely.</span>
           <span class="cr">Read <span class="arw" aria-hidden="true">→</span></span>
         </a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ==========================================================
+     FREE STORY — distraction-free landing page for bio links
+     (Instagram/TikTok → jedwardhunter.com/#/free-story). Header
+     nav is hidden for this page via body.chromeless in the router.
+     ========================================================== -->
+<div class="page" id="page-free-story">
+  <section class="sec" style="padding-top:clamp(4rem,9vw,7rem)">
+    <div class="wrap">
+      <div class="feature">
+        <div class="cover-slot rv">
+          <img class="cover-img" src="/the-fence-cover.jpg" alt="Cover of The Fence, a short story by J. Edward Hunter" style="object-position:top">
+        </div>
+
+        <div class="feature-body rv" style="--d:120ms">
+          <p class="eyebrow">Free short story</p>
+          <h1 class="title h2">A pawn shop burglary turns deadly when a stolen item ends up in the wrong hands.</h1>
+          <p class="blurb"><em>The Fence</em> — an exclusive dark Southwestern crime story by J. Edward Hunter. Join the dispatch for dark fiction, craft notes, and regional suspense, and get it instantly, free.</p>
+          <div class="subscribe" style="margin-top:1.6rem">
+            <form class="kit-form sub-form" novalidate>
+              <input type="email" class="kit-email" placeholder="you@example.com" aria-label="Email address" autocomplete="email" required>
+              <button class="btn" type="submit">Send Me the Free Story <span class="arw" aria-hidden="true">→</span></button>
+            </form>
+            <p class="sub-note kit-msg" aria-live="polite">No spam. Unsubscribe anytime.</p>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -910,6 +989,33 @@ em,.it{font-style:italic}
 
 </main>
 
+<!-- ==========================================================
+     LEAD MAGNET MODAL
+     Fires 1.5s after first load, once per browser (see script).
+     Skipped on /free-story, which is already this exact offer.
+     ========================================================== -->
+<div class="magnet-modal" id="magnetModal" aria-hidden="true">
+  <div class="magnet-overlay" data-modal-close></div>
+  <div class="magnet-dialog" role="dialog" aria-modal="true" aria-labelledby="magnetModalTitle">
+    <button class="magnet-close" type="button" aria-label="Close" data-modal-close>&times;</button>
+    <div class="magnet-cover">
+      <img src="/the-fence-cover.jpg" alt="Cover of The Fence, a short story by J. Edward Hunter" style="object-position:top">
+    </div>
+    <div class="magnet-body">
+      <p class="eyebrow">Free short story</p>
+      <h2 id="magnetModalTitle" class="magnet-title">A pawn shop burglary turns deadly when a stolen item ends up in the wrong hands.</h2>
+      <p class="blurb"><em>The Fence</em> — an exclusive dark Southwestern crime story by J. Edward Hunter. Free when you join the dispatch.</p>
+      <div class="subscribe" style="margin-top:1.2rem">
+        <form class="kit-form sub-form" novalidate>
+          <input type="email" class="kit-email" placeholder="you@example.com" aria-label="Email address" autocomplete="email" required>
+          <button class="btn" type="submit">Send Me the Free Story <span class="arw" aria-hidden="true">→</span></button>
+        </form>
+        <p class="sub-note kit-msg" aria-live="polite">No spam. Unsubscribe anytime.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
 <footer class="site-foot">
   <div class="wrap foot-inner">
     <p>© 2026 J. Edward Hunter. All rights reserved.</p>
@@ -924,11 +1030,28 @@ em,.it{font-style:italic}
 <script>
 (function(){
   var routes = {
-    ''         : ['home',    'J. Edward Hunter — Author'],
-    '#/'       : ['home',    'J. Edward Hunter — Author'],
-    '#/stories': ['stories', 'Stories — J. Edward Hunter'],
-    '#/about'  : ['about',   'About — J. Edward Hunter']
+    ''             : ['home',       'J. Edward Hunter — Author'],
+    '#/'           : ['home',       'J. Edward Hunter — Author'],
+    '#/stories'    : ['stories',    'Stories — J. Edward Hunter'],
+    '#/dispatch'   : ['dispatch',   'The Dispatch — J. Edward Hunter'],
+    '#/about'      : ['about',      'About — J. Edward Hunter'],
+    '#/free-story' : ['free-story', 'Get The Fence, Free — J. Edward Hunter']
   };
+
+  var MAGNET_KEY = 'jeh-magnet-dismissed';
+  var magnetModal = document.getElementById('magnetModal');
+
+  function closeMagnetModal(){
+    if(!magnetModal) return;
+    magnetModal.classList.remove('open');
+    magnetModal.setAttribute('aria-hidden','true');
+    document.body.style.overflow = '';
+  }
+
+  function dismissMagnetModal(){
+    try{ localStorage.setItem(MAGNET_KEY, '1'); }catch(e){}
+    closeMagnetModal();
+  }
 
   /* ----------------------------------------------------------
      DISPATCH FEED
@@ -1002,16 +1125,18 @@ em,.it{font-style:italic}
 
   hydrateFeed();
 
-  // Kit email signup
-  var kitForm = document.getElementById('kit-form');
-  var kitMsg  = document.getElementById('kit-msg');
-  if(kitForm){
+  // Kit email signup — the homepage, dispatch, and free-story pages each
+  // have their own .kit-form / .kit-msg pair, all posting to the same
+  // form/sequence in Kit, so it's one wiring loop rather than one lookup.
+  document.querySelectorAll('.kit-form').forEach(function(kitForm){
+    var kitMsg = kitForm.parentElement.querySelector('.kit-msg');
     kitForm.addEventListener('submit', function(e){
       e.preventDefault();
-      var email = document.getElementById('kit-email').value.trim();
+      var emailInput = kitForm.querySelector('.kit-email');
+      var email = emailInput.value.trim();
       if(!email) return;
       kitForm.querySelector('button').disabled = true;
-      kitMsg.textContent = '';
+      if(kitMsg) kitMsg.textContent = '';
       fetch('/api/subscribe', {
         method: 'POST',
         headers: {'Content-Type':'application/json'},
@@ -1021,13 +1146,43 @@ em,.it{font-style:italic}
       .then(function(data){
         if(data.error){ throw new Error(data.error); }
         kitForm.style.display = 'none';
-        kitMsg.textContent = 'You\'re in. Thanks for subscribing.';
+        if(kitMsg) kitMsg.textContent = 'You\'re in — check your inbox for the download link.';
+        // Signing up from anywhere (a page section or the modal) satisfies
+        // the offer, so the modal shouldn't nag this browser again.
+        dismissMagnetModal();
       })
       .catch(function(){
-        kitMsg.textContent = 'Something went wrong — try again or email hello@jedwardhunter.com.';
+        if(kitMsg) kitMsg.textContent = 'Something went wrong — try again or email hello@jedwardhunter.com.';
         kitForm.querySelector('button').disabled = false;
       });
     });
+  });
+
+  // Lead magnet modal: close controls + first-load reveal.
+  if(magnetModal){
+    magnetModal.querySelectorAll('[data-modal-close]').forEach(function(el){
+      el.addEventListener('click', dismissMagnetModal);
+    });
+    document.addEventListener('keydown', function(e){
+      if(e.key === 'Escape' && magnetModal.classList.contains('open')) dismissMagnetModal();
+    });
+
+    var alreadyDismissed;
+    try{ alreadyDismissed = !!localStorage.getItem(MAGNET_KEY); }catch(e){ alreadyDismissed = false; }
+
+    if(!alreadyDismissed){
+      setTimeout(function(){
+        var stillClear;
+        try{ stillClear = !localStorage.getItem(MAGNET_KEY); }catch(e){ stillClear = true; }
+        // Skip on /free-story — that page is already this exact offer,
+        // distraction-free, so a modal on top of it would be redundant.
+        if(stillClear && location.hash.indexOf('free-story') === -1){
+          magnetModal.classList.add('open');
+          magnetModal.setAttribute('aria-hidden','false');
+          document.body.style.overflow = 'hidden';
+        }
+      }, 1500);
+    }
   }
 
   // Description / Praise tab toggle on stories page
@@ -1085,6 +1240,8 @@ em,.it{font-style:italic}
     var page = document.getElementById('page-' + route[0]);
     page.classList.add('active');
     document.title = route[1];
+    document.body.classList.toggle('chromeless', route[0] === 'free-story');
+    if(route[0] === 'free-story') closeMagnetModal();
 
     document.querySelectorAll('[data-nav]').forEach(function(a){
       if(a.getAttribute('data-nav') === route[0]) a.setAttribute('aria-current','page');
