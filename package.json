@@ -5,7 +5,7 @@
   "description": "J. Edward Hunter — author portfolio and brand hub",
   "scripts": {
     "dev": "wrangler pages dev public",
-    "deploy": "wrangler pages deploy public --project-name=jedwardhunter"
+    "pages:deploy": "wrangler pages deploy public --project-name=jedwardhunter"
   },
   "devDependencies": {
     "wrangler": "^3.90.0"
