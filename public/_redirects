@@ -1,0 +1,15 @@
+# Preserve links to Substack posts published while the newsletter lived at
+# www.jedwardhunter.com. Without these, every shared post URL lands on this
+# site and 404s once DNS finishes moving.
+#
+# The site itself uses hash routing (#/books, #/about), so these paths are
+# free — there is no collision with the portfolio's own pages.
+
+/p/*        https://newsletter.jedwardhunter.com/p/:splat        301
+/archive    https://newsletter.jedwardhunter.com/archive         301
+/subscribe  https://newsletter.jedwardhunter.com/subscribe       301
+
+# Note: /about is deliberately NOT redirected. The portfolio's About page is
+# at /#/about, but a bare /about is a plausible thing for someone to type.
+# Send it to the portfolio rather than the newsletter.
+/about      /#/about                                             301

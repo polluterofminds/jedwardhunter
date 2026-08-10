@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="3" fill="#121619"/>
+  <text font-family="Georgia,'Times New Roman',serif" font-size="20" font-weight="400">
+    <tspan x="4" y="23" fill="#A83232">J</tspan><tspan fill="#F4F4F0">H</tspan>
+  </text>
+  <rect x="4" y="26" width="24" height="1" fill="#A83232"/>
+</svg>
