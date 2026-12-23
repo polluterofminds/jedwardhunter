@@ -449,6 +449,7 @@ body.chromeless .site-head{display:none}
 }
 .sub-form input::placeholder{color:#6C7880}
 .sub-form input:focus{border-color:var(--muted);outline:none}
+.sub-check{flex-basis:100%}
 .sub-note{margin-top:1rem;font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;color:#6C7880;text-transform:uppercase}
 
 /* ============================================================
@@ -1125,35 +1126,117 @@ body.chromeless .site-head{display:none}
 
   hydrateFeed();
 
-  // Kit email signup — the homepage, dispatch, and free-story pages each
-  // have their own .kit-form / .kit-msg pair, all posting to the same
-  // form/sequence in Kit, so it's one wiring loop rather than one lookup.
+  /* ----------------------------------------------------------
+     KIT EMAIL SIGNUP
+     Each .kit-form / .kit-msg pair posts to /api/subscribe, which
+     requires a Turnstile token. The script loads when someone first
+     touches a form, and a new widget is rendered per submit so the
+     single-use token is always fresh. Most people never see it.
+     ---------------------------------------------------------- */
+  // The site key is public by design. Localhost uses Cloudflare's test key.
+  var TURNSTILE_SITE_KEY = /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
+    ? '1x00000000000000000000AA'
+    : '0x4AAAAAAG-DcvXuNYJ-dx_V';
+  var FALLBACK_ERROR = 'Something went wrong — try again or email hello@jedwardhunter.com.';
+  var turnstileReady;
+
+  function loadTurnstile(){
+    if(!turnstileReady){
+      turnstileReady = new Promise(function(resolve, reject){
+        var s = document.createElement('script');
+        s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        s.onload = function(){ resolve(window.turnstile); };
+        s.onerror = function(){
+          turnstileReady = null; // let the next submit try again
+          s.remove();
+          reject(new Error('Turnstile failed to load'));
+        };
+        document.head.appendChild(s);
+      });
+    }
+    return turnstileReady;
+  }
+
+  function getToken(form, onInteractive){
+    return loadTurnstile().then(function(turnstile){
+      var box = document.createElement('div');
+      box.className = 'sub-check';
+      form.appendChild(box);
+      var id;
+      return new Promise(function(resolve, reject){
+        id = turnstile.render(box, {
+          sitekey: TURNSTILE_SITE_KEY,
+          action: 'subscribe',
+          theme: 'dark',
+          size: box.clientWidth < 300 ? 'compact' : 'flexible',
+          appearance: 'interaction-only',
+          retry: 'never',
+          'response-field': false,
+          callback: resolve,
+          'before-interactive-callback': onInteractive,
+          'error-callback': function(code){
+            reject(new Error('Turnstile error ' + code));
+            return true;
+          }
+        });
+      }).finally(function(){
+        if(id) turnstile.remove(id);
+        box.remove();
+      });
+    });
+  }
+
   document.querySelectorAll('.kit-form').forEach(function(kitForm){
     var kitMsg = kitForm.parentElement.querySelector('.kit-msg');
+    var button = kitForm.querySelector('button');
+    var emailInput = kitForm.querySelector('.kit-email');
+
+    kitForm.addEventListener('focusin', function(){
+      loadTurnstile().catch(function(){ /* retried on submit */ });
+    }, {once:true});
+
     kitForm.addEventListener('submit', function(e){
       e.preventDefault();
-      var emailInput = kitForm.querySelector('.kit-email');
+      if(button.disabled) return;
       var email = emailInput.value.trim();
       if(!email) return;
-      kitForm.querySelector('button').disabled = true;
-      if(kitMsg) kitMsg.textContent = '';
-      fetch('/api/subscribe', {
-        method: 'POST',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({email: email})
+      if(!emailInput.checkValidity()){
+        kitMsg.textContent = 'Please enter a valid email address.';
+        return;
+      }
+      button.disabled = true;
+      kitMsg.textContent = 'One moment…';
+
+      getToken(kitForm, function(){
+        kitMsg.textContent = 'Please complete the quick check above.';
       })
-      .then(function(r){ return r.json(); })
-      .then(function(data){
-        if(data.error){ throw new Error(data.error); }
-        kitForm.style.display = 'none';
-        if(kitMsg) kitMsg.textContent = 'You\'re in — check your inbox for the download link.';
-        // Signing up from anywhere (a page section or the modal) satisfies
-        // the offer, so the modal shouldn't nag this browser again.
-        dismissMagnetModal();
+      .then(function(token){
+        kitMsg.textContent = 'One moment…';
+        return fetch('/api/subscribe', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({email: email, token: token})
+        });
+      })
+      .then(function(r){
+        return r.json().then(function(data){
+          if(r.ok){
+            kitForm.style.display = 'none';
+            kitMsg.textContent = 'Almost there — check your inbox and click the link to confirm.';
+            // Signing up from anywhere (a page section or the modal) satisfies
+            // the offer, so the modal shouldn't nag this browser again. Leave
+            // an open modal up so its confirmation message can be read.
+            try{ localStorage.setItem(MAGNET_KEY, '1'); }catch(e){}
+            return;
+          }
+          // 4xx messages are written for the visitor; 5xx ones are not.
+          kitMsg.textContent = r.status < 500 && data.error ? data.error : FALLBACK_ERROR;
+          button.disabled = false;
+        });
       })
       .catch(function(){
-        if(kitMsg) kitMsg.textContent = 'Something went wrong — try again or email hello@jedwardhunter.com.';
-        kitForm.querySelector('button').disabled = false;
+        kitMsg.textContent = FALLBACK_ERROR;
+        button.disabled = false;
       });
     });
   });
