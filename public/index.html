@@ -31,513 +31,7 @@
 }
 </script>
 
-<style>
-/* ============================================================
-   TOKENS
-   ============================================================ */
-:root{
-  --ink:        #121619;   /* page base            */
-  --surface:    #1A2024;   /* raised card          */
-  --surface-2:  #151B1F;   /* recessed / inputs    */
-  --cream:      #F4F4F0;   /* primary text         */
-  --muted:      #9DA8B0;   /* secondary text       */
-  --rule:       #2A343B;   /* borders, hairlines   */
-  --ember:      #A83232;   /* accent               */
-  --ember-lift: #C6413F;   /* accent hover         */
-
-  --display: "Bodoni Moda", "Didot", "Times New Roman", serif;
-  --body:    "Archivo", "Helvetica Neue", Arial, sans-serif;
-  --mono:    "Courier Prime", "Courier New", monospace;
-
-  --gutter: clamp(1.5rem, 5vw, 4.5rem);
-  --measure: 1240px;
-  --ease: cubic-bezier(.22,.68,.24,1);
-}
-
-/* ============================================================
-   RESET / BASE
-   ============================================================ */
-*,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{
-  margin:0;
-  background:var(--ink);
-  color:var(--cream);
-  font-family:var(--body);
-  font-size:clamp(1rem,.96rem + .2vw,1.0625rem);
-  line-height:1.65;
-  font-weight:400;
-  -webkit-font-smoothing:antialiased;
-  text-rendering:optimizeLegibility;
-  overflow-x:hidden;
-}
-img{max-width:100%;display:block}
-a{color:inherit}
-button,input,select,textarea{font:inherit;color:inherit}
-h1,h2,h3,h4{margin:0;font-family:var(--display);font-weight:500;letter-spacing:-.015em;line-height:1.06}
-p{margin:0}
-:focus-visible{outline:2px solid var(--ember-lift);outline-offset:3px;border-radius:1px}
-
-/* film grain — keeps the dark flat from reading as a flat fill */
-.grain{
-  position:fixed;inset:0;z-index:9000;pointer-events:none;
-  opacity:.05;mix-blend-mode:soft-light;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-.wrap{max-width:var(--measure);margin-inline:auto;padding-inline:var(--gutter)}
-.skip{position:absolute;left:-9999px}
-.skip:focus{left:1rem;top:1rem;z-index:9999;background:var(--ember);padding:.6rem 1rem}
-
-/* ============================================================
-   TYPE UTILITIES
-   ============================================================ */
-.eyebrow{
-  font-family:var(--mono);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;
-  color:var(--muted);display:flex;align-items:center;gap:.7rem;margin:0 0 1.4rem;
-}
-.eyebrow::before{content:"";width:1.6rem;height:1px;background:var(--ember);flex:none}
-.h2{font-size:clamp(1.9rem,1.2rem + 2.4vw,3rem)}
-.h3{font-size:clamp(1.35rem,1.1rem + .8vw,1.75rem)}
-.lede{color:var(--muted);font-size:1.05rem;max-width:56ch}
-.mono{font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;color:var(--muted)}
-em,.it{font-style:italic}
-
-/* ============================================================
-   HEADER
-   ============================================================ */
-.site-head{
-  position:sticky;top:0;z-index:800;
-  background:rgba(18,22,25,.72);
-  -webkit-backdrop-filter:blur(10px) saturate(140%);
-  backdrop-filter:blur(10px) saturate(140%);
-  border-bottom:1px solid var(--rule);
-}
-/* Distraction-free landing page (bio-link funnel): hide primary nav */
-body.chromeless .site-head{display:none}
-.head-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:66px}
-.brand{
-  font-family:var(--body);font-size:.78rem;font-weight:600;letter-spacing:.24em;
-  text-transform:uppercase;text-decoration:none;color:var(--cream);white-space:nowrap;
-}
-.brand .dot{color:var(--ember)}
-.nav{display:flex;align-items:center;gap:2rem}
-.nav a{
-  position:relative;text-decoration:none;font-size:.82rem;letter-spacing:.12em;
-  text-transform:uppercase;color:var(--muted);padding:.35rem 0;transition:color .25s var(--ease);
-}
-.nav a::after{
-  content:"";position:absolute;left:0;bottom:0;height:1px;width:100%;background:var(--ember);
-  transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease);
-}
-.nav a:hover,.nav a[aria-current="page"]{color:var(--cream)}
-.nav a:hover::after,.nav a[aria-current="page"]::after{transform:scaleX(1)}
-.burger{
-  display:none;background:none;border:1px solid var(--rule);border-radius:2px;
-  padding:.5rem .7rem;cursor:pointer;color:var(--cream);
-}
-.burger span{display:block;width:16px;height:1px;background:currentColor;margin:3px 0}
-
-@media (max-width:760px){
-  .burger{display:block}
-  .nav{
-    position:absolute;top:66px;left:0;right:0;flex-direction:column;align-items:flex-start;
-    gap:0;background:var(--ink);border-bottom:1px solid var(--rule);
-    padding:.5rem var(--gutter) 1.2rem;display:none;
-  }
-  .nav.open{display:flex}
-  .nav a{padding:.85rem 0;width:100%;border-bottom:1px solid var(--rule);font-size:.95rem}
-  .nav a:last-child{border-bottom:0}
-}
-
-/* ============================================================
-   PAGE ROUTING
-   ============================================================ */
-.page{display:none}
-.page.active{display:block}
-
-/* ============================================================
-   HERO — the sentence leads, the name is the byline
-   ============================================================ */
-.hero{position:relative;overflow:hidden;isolation:isolate}
-.hero-inner{
-  position:relative;z-index:2;
-  padding-block:clamp(3rem,9vw,8rem) clamp(6rem,16vw,12rem);
-  display:grid;gap:clamp(2.5rem,5vw,3.5rem);
-}
-/* font-size is declared HERE so the em-based measure below resolves against
-   the display type, not against the browser's default h1 size. */
-.hero h1{
-  margin:0;
-  font-size:clamp(2.1rem,1rem + 5.6vw,5rem);
-  font-weight:400;line-height:1.02;letter-spacing:-.025em;
-  max-width:11.5em;
-}
-.hero-line{display:block;font-family:var(--display)}
-.hero-line .accentword{font-style:italic;font-weight:400}
-
-/* per-word reveal — lets the browser break the lines at any width */
-.hero-line .w{
-  display:inline-block;overflow:hidden;vertical-align:bottom;
-  padding-bottom:.18em;margin-bottom:-.18em;
-}
-.hero-line .w > span{
-  display:block;transform:translateY(105%);opacity:0;
-  animation:rise .9s var(--ease) forwards;animation-delay:var(--d,0ms);
-}
-
-/* right column: the collection, stated once, up top */
-.hero-colophon{display:none}
-@media (min-width:1024px){
-  .hero-inner{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:3rem}
-  .hero-colophon{
-    display:block;text-align:right;text-decoration:none;max-width:15rem;
-    padding-top:1.1rem;border-top:1px solid var(--rule);
-    transition:border-color .3s var(--ease);
-  }
-  .hero-colophon:hover{border-color:var(--ember)}
-  .hero-colophon .cl-label{
-    display:block;font-family:var(--mono);font-size:.66rem;letter-spacing:.2em;
-    text-transform:uppercase;color:var(--muted);
-  }
-  .hero-colophon .cl-title{
-    display:block;margin-top:.55rem;font-family:var(--display);font-style:italic;
-    font-size:1.5rem;line-height:1.1;letter-spacing:-.01em;
-    transition:color .3s var(--ease);
-  }
-  .hero-colophon .cl-meta{
-    display:block;margin-top:.5rem;font-family:var(--mono);font-size:.68rem;
-    letter-spacing:.08em;color:var(--muted);
-  }
-}
-.hero-byline{
-  display:block;margin-top:clamp(2rem,4vw,3rem);padding-top:1.1rem;
-  border-top:1px solid var(--rule);max-width:min(100%,34rem);
-  font-family:var(--body);font-size:.8rem;font-weight:600;letter-spacing:.28em;
-  text-transform:uppercase;line-height:1.4;
-}
-.hero-meta{
-  margin-top:.5rem;font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;
-  text-transform:uppercase;color:var(--muted);
-}
-.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:1.75rem;margin-top:2.5rem}
-
-/* horizon: mesa ridge + the light of a sun already gone */
-.horizon{position:absolute;left:0;right:0;bottom:0;height:min(58%,420px);z-index:1;pointer-events:none}
-.horizon .glow{
-  position:absolute;inset:0;
-  background:
-    radial-gradient(58% 78% at 68% 100%, rgba(168,50,50,.30) 0%, rgba(168,50,50,.09) 42%, transparent 72%),
-    radial-gradient(40% 60% at 68% 100%, rgba(214,150,110,.10) 0%, transparent 70%);
-}
-.horizon svg{position:absolute;bottom:0;left:0;width:100%;height:100%;display:block}
-.ridge-far{fill:#161C21}
-.ridge-near{fill:#0D1114}
-.ridge-rim{fill:none;stroke:rgba(244,244,240,.10);stroke-width:1}
-
-/* ============================================================
-   BUTTONS & LINKS
-   ============================================================ */
-.btn{
-  display:inline-flex;align-items:center;gap:.65rem;
-  background:var(--ember);color:#fff;text-decoration:none;
-  padding:.9rem 1.6rem;border:1px solid var(--ember);border-radius:2px;cursor:pointer;
-  font-size:.78rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
-  transition:background .25s var(--ease),border-color .25s var(--ease),transform .25s var(--ease);
-}
-.btn:hover{background:var(--ember-lift);border-color:var(--ember-lift);transform:translateY(-1px)}
-.btn .arw{transition:transform .3s var(--ease)}
-.btn:hover .arw{transform:translateX(4px)}
-
-.btn-ghost{
-  display:inline-flex;align-items:center;gap:.6rem;
-  background:transparent;color:var(--cream);border:1px solid var(--rule);
-  padding:.75rem 1.15rem;border-radius:2px;text-decoration:none;
-  font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
-  transition:border-color .25s var(--ease),color .25s var(--ease);
-}
-.btn-ghost:hover{border-color:var(--muted)}
-.btn-ghost .ext{font-family:var(--mono);font-size:.66rem;color:var(--muted)}
-
-.tlink{
-  display:inline-flex;align-items:center;gap:.5rem;text-decoration:none;color:var(--cream);
-  font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;
-  padding-bottom:.25rem;border-bottom:1px solid var(--rule);
-  transition:border-color .25s var(--ease),color .25s var(--ease);
-}
-.tlink:hover{border-color:var(--ember);color:var(--cream)}
-.tlink .arw{transition:transform .3s var(--ease);color:var(--ember)}
-.tlink:hover .arw{transform:translateX(4px)}
-
-/* ============================================================
-   SECTIONS
-   ============================================================ */
-.sec{padding-block:clamp(3.5rem,8vw,6.5rem);border-top:1px solid var(--rule)}
-.sec:first-of-type{border-top:0}
-.sec-head{margin-bottom:clamp(2rem,4vw,3rem);max-width:60ch}
-.sec-head .sub{color:var(--muted);margin-top:.9rem}
-
-/* --- featured collection ------------------------------------ */
-.feature{
-  display:grid;grid-template-columns:minmax(200px,270px) 1fr;
-  gap:clamp(2rem,5vw,4rem);align-items:start;
-}
-@media (max-width:720px){.feature{grid-template-columns:1fr;gap:2.25rem}}
-
-.cover-slot{position:relative}
-.cover{
-  aspect-ratio:2/3;border:1px solid var(--rule);border-radius:2px;overflow:hidden;
-  background:
-    linear-gradient(160deg,#1E262B 0%,#141A1E 55%,#0E1215 100%);
-  display:flex;flex-direction:column;justify-content:space-between;
-  padding:1.6rem 1.35rem;box-shadow:0 30px 60px -30px rgba(0,0,0,.9);
-  position:relative;
-}
-.cover::after{
-  content:"";position:absolute;inset:0;
-  background:radial-gradient(70% 45% at 50% 108%, rgba(168,50,50,.34), transparent 70%);
-}
-.cover > *{position:relative;z-index:1}
-.cover-press{font-family:var(--mono);font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
-.cover-title{font-family:var(--display);font-size:clamp(1.6rem,4.5vw,2.1rem);line-height:1.02;letter-spacing:-.02em}
-.cover-sub{
-  display:block;margin-top:.5rem;padding-top:.5rem;border-top:1px solid rgba(244,244,240,.18);
-  font-family:var(--display);font-style:italic;font-size:.95rem;color:var(--muted);
-}
-.cover-author{font-family:var(--body);font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:var(--cream)}
-.slot-note{
-  margin-top:.7rem;font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;
-  text-transform:uppercase;color:#5E6B74;
-}
-.cover-img{
-  width:100%;aspect-ratio:2/3;object-fit:cover;
-  border:1px solid var(--rule);border-radius:2px;
-  display:block;box-shadow:0 30px 60px -30px rgba(0,0,0,.9);
-}
-
-.feature-body .eyebrow{margin-bottom:1rem}
-.feature-body .title{font-size:clamp(1.7rem,1.2rem + 1.6vw,2.4rem);font-style:italic}
-.feature-body .press{font-family:var(--mono);font-size:.74rem;letter-spacing:.12em;color:var(--muted);margin-top:.8rem}
-.feature-body .blurb{color:var(--muted);margin-top:1.35rem;max-width:52ch}
-.buy-row{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.9rem}
-
-/* --- description / praise toggle ------------------------------ */
-.tab-bar{display:flex;gap:0;margin-top:1.6rem;border-bottom:1px solid var(--rule)}
-.tab-btn{
-  background:none;border:none;cursor:pointer;padding:.55rem 1.1rem .55rem 0;
-  font-family:var(--mono);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;
-  color:var(--muted);position:relative;transition:color .2s var(--ease);
-}
-.tab-btn+.tab-btn{margin-left:1.4rem}
-.tab-btn::after{
-  content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
-  background:var(--ember);transform:scaleX(0);transform-origin:left;
-  transition:transform .25s var(--ease);
-}
-.tab-btn.active{color:var(--cream)}
-.tab-btn.active::after{transform:scaleX(1)}
-.tab-panel{margin-top:1.35rem}
-.tab-panel.hidden{display:none}
-.praise-quote{
-  margin:0 0 1.5rem;padding:0 0 1.5rem;border-bottom:1px solid var(--rule);
-}
-.praise-quote:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
-.praise-quote p{color:var(--muted);font-size:.94rem;font-style:italic;line-height:1.65}
-.praise-quote cite{
-  display:block;margin-top:.6rem;font-style:normal;
-  font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;color:#5E6B74;
-}
-
-/* --- dispatch cards ----------------------------------------- */
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:2px;overflow:hidden}
-@media (max-width:860px){.cards{grid-template-columns:1fr}}
-.card{
-  background:var(--surface);padding:clamp(1.5rem,3vw,2rem);text-decoration:none;
-  display:flex;flex-direction:column;gap:.9rem;min-height:100%;
-  transition:background .3s var(--ease);
-}
-.card:hover{background:#1F262B}
-.card .date{font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.card .ct{font-family:var(--display);font-size:1.3rem;line-height:1.16;letter-spacing:-.01em}
-.card .cx{color:var(--muted);font-size:.94rem;flex:1}
-.card .cr{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ember);display:flex;align-items:center;gap:.4rem}
-.card:hover .cr .arw{transform:translateX(4px)}
-.card .cr .arw{transition:transform .3s var(--ease)}
-.sec-foot{margin-top:2.25rem}
-
-/* --- venue ledger ------------------------------------------- */
-.venues{
-  display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;align-items:center;
-  font-family:var(--mono);font-size:.82rem;letter-spacing:.06em;color:var(--muted);
-}
-.venues li{list-style:none;display:flex;align-items:center;gap:1.4rem}
-.venues ul{display:contents;margin:0;padding:0}
-.venues li::after{content:"";width:3px;height:3px;background:var(--ember);border-radius:50%;flex:none}
-.venues li:last-child::after{display:none}
-
-/* --- table of contents index (the signature) ---------------- */
-.index-cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2.5rem,6vw,5rem)}
-@media (max-width:820px){.index-cols{grid-template-columns:1fr;gap:3rem}}
-.col-head{
-  font-family:var(--mono);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;
-  color:var(--muted);padding-bottom:.85rem;border-bottom:1px solid var(--rule);margin-bottom:.4rem;
-  display:flex;justify-content:space-between;
-}
-.entry{
-  display:flex;align-items:baseline;gap:.75rem;text-decoration:none;
-  padding:.95rem 0;border-bottom:1px solid var(--rule);
-}
-.entry:last-child{border-bottom:0}
-.entry .et{
-  font-family:var(--display);font-size:1.08rem;font-style:italic;letter-spacing:-.005em;
-  flex:none;max-width:60%;transition:color .25s var(--ease),transform .3s var(--ease);
-}
-.entry .leader{
-  flex:1;height:1px;min-width:1rem;position:relative;top:-.28em;
-  background-image:radial-gradient(circle,var(--rule) .9px,transparent .9px);
-  background-size:5px 1px;background-repeat:repeat-x;
-  transition:background-image .3s var(--ease);
-}
-.entry .ev{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;color:var(--muted);flex:none;text-align:right}
-.entry .ey{font-family:var(--mono);font-size:.72rem;color:var(--muted);flex:none;width:2.6rem;text-align:right}
-.entry:hover .et{color:var(--cream);transform:translateX(5px)}
-.entry:hover .leader{background-image:radial-gradient(circle,var(--ember) .9px,transparent .9px)}
-.entry:hover .ev{color:var(--cream)}
-
-/* ============================================================
-   ABOUT
-   ============================================================ */
-.about-grid{display:grid;grid-template-columns:minmax(240px,360px) 1fr;gap:clamp(2rem,6vw,4.5rem);align-items:start}
-@media (max-width:820px){.about-grid{grid-template-columns:1fr}}
-.portrait{
-  aspect-ratio:4/5;border:1px solid var(--rule);border-radius:2px;position:relative;overflow:hidden;
-  background:linear-gradient(155deg,#222A30 0%,#151B20 50%,#0F1417 100%);
-}
-.portrait::after{
-  content:"";position:absolute;inset:0;
-  background:radial-gradient(60% 50% at 30% 20%, rgba(244,244,240,.07), transparent 65%);
-}
-.portrait-img{
-  width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center top;
-  border:1px solid var(--rule);border-radius:2px;display:block;
-}
-.bio p + p{margin-top:1.35rem}
-.bio p{color:var(--muted);max-width:62ch}
-.bio p:first-child{color:var(--cream);font-size:1.12rem}
-.assets{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.75rem}
-.contact-list{display:flex;flex-direction:column;gap:0;margin-top:1.75rem;border-top:1px solid var(--rule)}
-.contact-item{
-  display:flex;align-items:baseline;justify-content:space-between;gap:1rem;
-  padding:.85rem 0;border-bottom:1px solid var(--rule);text-decoration:none;
-  transition:color .2s var(--ease);
-}
-.contact-item:hover{color:var(--cream)}
-.contact-label{font-family:var(--mono);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);flex:none}
-.contact-value{font-family:var(--mono);font-size:.82rem;letter-spacing:.06em;color:var(--cream);text-align:right}
-
-/* ============================================================
-   DISPATCH / SUBSCRIBE
-   ============================================================ */
-.subscribe{
-  background:var(--surface);border:1px solid var(--rule);border-radius:2px;
-  padding:clamp(1.75rem,4vw,2.75rem);max-width:640px;
-}
-.sub-form{display:flex;gap:.6rem;margin-top:1.4rem;flex-wrap:wrap}
-.sub-form input{
-  flex:1;min-width:220px;background:var(--surface-2);border:1px solid var(--rule);border-radius:2px;
-  padding:.9rem 1rem;font-size:.95rem;transition:border-color .25s var(--ease);
-}
-.sub-form input::placeholder{color:#6C7880}
-.sub-form input:focus{border-color:var(--muted);outline:none}
-.sub-check{flex-basis:100%}
-.sub-note{margin-top:1rem;font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;color:#6C7880;text-transform:uppercase}
-
-/* ============================================================
-   LEAD MAGNET MODAL
-   ============================================================ */
-.magnet-modal{
-  position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;
-  padding:1.5rem;
-}
-.magnet-modal.open{display:flex}
-.magnet-overlay{position:absolute;inset:0;background:rgba(10,13,15,.8);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-.magnet-dialog{
-  position:relative;z-index:1;max-width:620px;width:100%;
-  background:var(--surface);border:1px solid var(--rule);border-radius:3px;
-  box-shadow:0 50px 100px -20px rgba(0,0,0,.7);
-  display:grid;grid-template-columns:110px minmax(0,1fr);gap:1.75rem;
-  padding:2.25rem 2rem;
-  opacity:0;transform:translateY(14px) scale(.98);
-  transition:opacity .3s var(--ease),transform .3s var(--ease);
-}
-.magnet-modal.open .magnet-dialog{opacity:1;transform:none}
-.magnet-close{
-  position:absolute;top:.7rem;right:.7rem;width:30px;height:30px;
-  display:flex;align-items:center;justify-content:center;
-  background:none;border:1px solid var(--rule);border-radius:2px;color:var(--muted);
-  font-size:1.25rem;line-height:1;cursor:pointer;
-  transition:color .2s var(--ease),border-color .2s var(--ease);
-}
-.magnet-close:hover{color:var(--cream);border-color:var(--muted)}
-.magnet-cover img{
-  width:100%;aspect-ratio:2/3;object-fit:cover;border:1px solid var(--rule);border-radius:2px;
-  display:block;box-shadow:0 20px 40px -18px rgba(0,0,0,.8);
-}
-.magnet-title{
-  font-family:var(--display);font-style:italic;font-weight:400;
-  font-size:clamp(1.1rem,.95rem + 1vw,1.45rem);line-height:1.32;margin-top:.6rem;
-}
-.magnet-body .blurb{color:var(--muted);margin-top:.9rem;font-size:.92rem}
-@media (max-width:600px){
-  .magnet-dialog{grid-template-columns:1fr;padding:2rem 1.5rem}
-  .magnet-cover{width:88px;margin:0 auto}
-}
-
-/* ============================================================
-   CONTACT FORM
-   ============================================================ */
-.form{max-width:640px;display:grid;gap:1.6rem;margin-top:2.5rem}
-.field{display:grid;gap:.55rem}
-.field label{font-family:var(--mono);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
-.field label .req{color:var(--ember)}
-.field input,.field select,.field textarea{
-  background:transparent;border:0;border-bottom:1px solid var(--rule);
-  padding:.7rem 0;font-size:1rem;border-radius:0;
-  transition:border-color .3s var(--ease);
-}
-.field input:focus,.field select:focus,.field textarea:focus{border-bottom-color:var(--ember);outline:none}
-.field textarea{resize:vertical;min-height:130px;font-family:var(--body)}
-.field select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 12px) 50%,calc(100% - 7px) 50%;background-size:5px 5px;background-repeat:no-repeat}
-.field select option{background:var(--surface)}
-.rights-note{
-  margin-top:2.25rem;padding:1.1rem 1.3rem;border-left:2px solid var(--ember);background:var(--surface);
-  color:var(--muted);font-size:.92rem;max-width:640px;
-}
-
-/* ============================================================
-   FOOTER
-   ============================================================ */
-.site-foot{border-top:1px solid var(--rule);padding-block:2.5rem;margin-top:2rem}
-.foot-inner{display:flex;flex-wrap:wrap;gap:1rem 2rem;justify-content:space-between;align-items:center}
-.foot-inner p,.foot-inner a{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;color:var(--muted)}
-.foot-links{display:flex;gap:1.5rem;flex-wrap:wrap}
-.foot-links a{text-decoration:none;transition:color .25s var(--ease)}
-.foot-links a:hover{color:var(--cream)}
-
-/* ============================================================
-   MOTION
-   ============================================================ */
-.rv{opacity:0;transform:translateY(20px);transition:opacity .75s var(--ease),transform .75s var(--ease);transition-delay:var(--d,0ms)}
-.rv.in{opacity:1;transform:none}
-
-@keyframes rise{to{transform:none;opacity:1}}
-
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important}
-  .rv{opacity:1;transform:none}
-  .hero-line .w > span{transform:none;opacity:1}
-}
-</style>
+<link rel="stylesheet" href="/site.css">
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
@@ -550,8 +44,9 @@ body.chromeless .site-head{display:none}
       <span></span><span></span><span></span>
     </button>
     <nav class="nav" id="nav" aria-label="Primary">
+      <a href="#/books"    data-nav="books">Books</a>
       <a href="#/stories"  data-nav="stories">Stories</a>
-      <a href="#/dispatch" data-nav="dispatch">Dispatch</a>
+      <a href="https://newsletter.jedwardhunter.com" target="_blank" rel="noopener">Newsletter</a>
       <a href="#/about"    data-nav="about">About</a>
     </nav>
   </div>
@@ -578,50 +73,60 @@ body.chromeless .site-head{display:none}
       <div class="hero-copy">
         <h1>
           <span class="hero-line">
-            <span class="w"><span>Books,</span></span> <span class="w"><span>stories,</span></span> <span class="w"><span>and</span></span> <span class="w"><span>thoughts</span></span> <span class="w"><span>from</span></span> <span class="w"><span>the</span></span> <span class="w accentword"><span>unforgiving</span></span> <span class="w"><span>landscapes</span></span> <span class="w"><span>of</span></span> <span class="w"><span>the</span></span> <span class="w"><span>American</span></span> <span class="w"><span>Southwest.</span></span>
+            <span class="w"><span>Crime,</span></span> <span class="w"><span>mysteries,</span></span> <span class="w"><span>and</span></span> <span class="w"><span>thrillers</span></span> <span class="w"><span>from</span></span> <span class="w"><span>the</span></span> <span class="w accentword"><span>unforgiving</span></span> <span class="w"><span>American</span></span> <span class="w"><span>Southwest</span></span>
           </span>
           <span class="hero-byline rv" style="--d:700ms">J. Edward Hunter</span>
         </h1>
-        <p class="hero-meta rv" style="--d:780ms">Mystery, crime, and suspense from the desert of Southern Arizona</p>
         <div class="hero-actions rv" style="--d:860ms">
-          <a class="btn" href="https://newsletter.jedwardhunter.com" target="_blank" rel="noopener">Read the Dispatch <span class="arw" aria-hidden="true">→</span></a>
-          <a class="tlink" href="#/stories">The collection <span class="arw" aria-hidden="true">→</span></a>
+          <a class="btn" href="#/books">Books <span class="arw" aria-hidden="true">→</span></a>
+          <a class="tlink" href="#/dispatch">Newsletter <span class="arw" aria-hidden="true">→</span></a>
         </div>
       </div>
 
-      <a class="hero-colophon rv" style="--d:940ms" href="#/stories">
-        <span class="cl-label">Debut collection</span>
-        <span class="cl-title">Leaving Arizona</span>
-        <span class="cl-meta">Rhythm &amp; Bones Press · 2020</span>
-      </a>
+      <div class="hero-book rv" style="--d:500ms">
+        <a class="hero-book-cover" href="https://mybook.to/CertainlyNotDead" target="_blank" rel="noopener" aria-label="Pre-order Certainly Not Dead">
+          <img class="cover-img full" src="/certainly-not-dead.jpg" width="800" height="1280" alt="Cover of Certainly Not Dead: Stories by J. Edward Hunter">
+        </a>
+        <a class="btn" href="https://mybook.to/CertainlyNotDead" target="_blank" rel="noopener">Pre-order now <span class="arw" aria-hidden="true">→</span></a>
+      </div>
     </div>
   </section>
 
-  <section class="sec" style="padding-top:clamp(2rem,5vw,3rem)">
+  <section class="sec praise-band">
     <div class="wrap">
+      <figure class="pull rv">
+        <blockquote>“A compelling and harrowing debut.”</blockquote>
+        <figcaption>Stephanie Feldman, author of <em>The Angel of Losses</em>, on <a href="/leaving-arizona"><em>Leaving Arizona</em></a></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec" id="books">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <h2 class="h2">Books</h2>
+      </div>
+
       <div class="feature">
         <div class="cover-slot rv">
-          <img class="cover-img" src="/the-fence-cover.jpg" alt="Cover of The Fence, a short story by J. Edward Hunter" style="object-position:top">
+          <img class="cover-img full" src="/certainly-not-dead.jpg" width="800" height="1280" alt="Cover of Certainly Not Dead: Stories by J. Edward Hunter">
         </div>
 
         <div class="feature-body rv" style="--d:120ms">
-          <p class="eyebrow">Free short story</p>
-          <h2 class="title h2">A pawn shop burglary turns deadly when a stolen item ends up in the wrong hands.</h2>
-          <p class="blurb">Get <em>The Fence</em> — an exclusive dark Southwestern crime story by J. Edward Hunter — free when you join the dispatch for new fiction, craft notes, and regional suspense.</p>
-          <div class="subscribe" style="margin-top:1.6rem">
-            <form class="kit-form sub-form" novalidate>
-              <input type="email" class="kit-email" placeholder="you@example.com" aria-label="Email address" autocomplete="email" required>
-              <button class="btn" type="submit">Send Me the Free Story <span class="arw" aria-hidden="true">→</span></button>
-            </form>
-            <p class="sub-note kit-msg" aria-live="polite">No spam. Unsubscribe anytime.</p>
+          <p class="eyebrow">Available for pre-order now</p>
+          <h3 class="title h2"><a href="/certainly-not-dead">Certainly Not Dead</a></h3>
+          <p class="press">Microfiction chapbook · 21 stories</p>
+          <p class="hook">A stop at Target on the way to watch a man die.</p>
+          <p class="blurb">In the garden section, there's nothing living left to buy. Only plastic marigolds: not quite alive, but certainly not dead.</p>
+          <p class="blurb">The people in these twenty-one stories know the feeling. A woman on the run checks into the last hotel before the border. A grieving parent steals family photos from strangers' unlocked phones. A man robs a gun store and calls it a donation. Another locks himself in a closet with a gun, and the only person who can reach him is on the other side of the door.</p>
+          <p class="blurb">Set largely in the Arizona desert and along the border, <em>Certainly Not Dead</em> is a collection of crime and literary microfiction about violence, loss, and what people carry afterward. Each story takes only minutes to read. Together, they can be finished in a single sitting.</p>
+          <div class="buy-row">
+            <a class="btn" href="https://mybook.to/CertainlyNotDead" target="_blank" rel="noopener">Pre-order now <span class="arw" aria-hidden="true">→</span></a>
+            <a class="tlink" href="/certainly-not-dead">About the book <span class="arw" aria-hidden="true">→</span></a>
           </div>
         </div>
       </div>
-    </div>
-  </section>
 
-  <section class="sec">
-    <div class="wrap">
       <div class="feature">
         <div class="cover-slot rv">
           <img class="cover-img" src="/leaving-arizona.png" alt="Cover of Leaving Arizona: Stories by J. Edward Hunter">
@@ -629,33 +134,19 @@ body.chromeless .site-head{display:none}
 
         <div class="feature-body rv" style="--d:120ms">
           <p class="eyebrow">Published collection</p>
-          <h2 class="title h2">Leaving Arizona</h2>
+          <h3 class="title h2"><a href="/leaving-arizona">Leaving Arizona</a></h3>
           <p class="press">Rhythm &amp; Bones Press · 2020 · Short fiction</p>
-          <div class="tab-bar" role="tablist">
-            <button class="tab-btn active" role="tab" aria-selected="true"  aria-controls="home-tab-desc"   id="home-tbtn-desc">Description</button>
-            <button class="tab-btn"        role="tab" aria-selected="false" aria-controls="home-tab-praise" id="home-tbtn-praise">Praise</button>
-          </div>
-          <div class="tab-panel" id="home-tab-desc" role="tabpanel" aria-labelledby="home-tbtn-desc">
-            <p class="blurb">A collection of short stories featuring characters who are stuck: in reality, in their lives, in bad decisions and the darker sides of life backlit by the unforgiving heat of the desert. The desert can be as cruel as a neglectful parent, an abusive lover, leaving these characters in a drought of love and nourishment. It is the perfect setting for the women, men, children and even the dead who traverse these stories by Justin Hunter, characters gripped in their own struggle, some finding a way to shed their identities like skins, others able to leap through time, but many of them remaining stagnant and unaltered.</p>
-          </div>
-          <div class="tab-panel hidden" id="home-tab-praise" role="tabpanel" aria-labelledby="home-tbtn-praise">
-            <blockquote class="praise-quote">
-              <p>"Justin Hunter's blistering vision of the southwest and its people — abused, desperate, in love — is both unforgiving and suffused with empathy. A compelling and harrowing debut."</p>
-              <cite>— Stephanie Feldman, author of <em>The Angel of Losses</em></cite>
-            </blockquote>
-            <blockquote class="praise-quote">
-              <p>"Justin Hunter is the real goddamn deal. Leaving Arizona is one of the best new collections of minimalist fiction I've read in years. Like its title, this book is sweltering, and brutal, and a sort of cross-your-fingers hopeful that proves why hope can be as dangerous as despair. Read this book."</p>
-              <cite>— Nick Gregorio, author of <em>With a Difference</em> and <em>Good Grief</em></cite>
-            </blockquote>
-            <blockquote class="praise-quote">
-              <p>"This stripped-bare prose packs a punch. Not a word is wasted."</p>
-              <cite>— Christopher P. Mooney, author of <em>Whisky for Breakfast</em></cite>
-            </blockquote>
-          </div>
+          <p class="hook">Stuck under the weight of bad decisions, circumstances, and the unforgiving heat of the desert.</p>
+          <p class="blurb">A collection of short stories featuring characters who are stuck: in reality, in their lives, in bad decisions and the darker sides of life backlit by the unforgiving heat of the desert. The desert can be as cruel as a neglectful parent, an abusive lover, leaving these characters in a drought of love and nourishment. It is the perfect setting for the women, men, children and even the dead who traverse these stories by Justin Hunter, characters gripped in their own struggle, some finding a way to shed their identities like skins, others able to leap through time, but many of them remaining stagnant and unaltered.</p>
+          <blockquote class="praise-quote open">
+            <p>"This stripped-bare prose packs a punch. Not a word is wasted."</p>
+            <cite>— Christopher P. Mooney, author of <em>Whisky for Breakfast</em></cite>
+          </blockquote>
           <div class="buy-row">
             <a class="btn-ghost" href="https://www.barnesandnoble.com/w/leaving-arizona-justin-hunter/1137195754?ean=9781952050299" target="_blank" rel="noopener">Barnes &amp; Noble <span class="ext" aria-hidden="true">↗</span></a>
             <a class="btn-ghost" href="https://www.amazon.com/Leaving-Arizona-Justin-Hunter/dp/1952050022/ref=sr_1_1?dib=eyJ2IjoiMSJ9.cm4Ox8PqiPmOgt-sXjaoyA.NErCWw02TRPqvhDqiruq-tENh9h2zZ5X8AD2xa-piTs&dib_tag=se&keywords=leaving+arizona+justin+hunter&qid=1786226518&sr=8-1" target="_blank" rel="noopener">Amazon <span class="ext" aria-hidden="true">↗</span></a>
             <a class="btn-ghost" href="https://bookshop.org/p/books/leaving-arizona-justin-hunter/252190c038bfdd8b?ean=9781952050022&bkshp-astro=t" target="_blank" rel="noopener">Bookshop.org <span class="ext" aria-hidden="true">↗</span></a>
+            <a class="tlink" href="/leaving-arizona">More praise <span class="arw" aria-hidden="true">→</span></a>
           </div>
         </div>
       </div>
@@ -713,6 +204,29 @@ body.chromeless .site-head{display:none}
           <li>Rhythm &amp; Bones Press</li>
           <li>Arcadia MFA</li>
         </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="feature">
+        <div class="cover-slot rv">
+          <img class="cover-img" src="/the-fence-cover.jpg" alt="Cover of The Fence, a short story by J. Edward Hunter" style="object-position:top">
+        </div>
+
+        <div class="feature-body rv" style="--d:120ms">
+          <p class="eyebrow">Free short story</p>
+          <h2 class="title h2">A pawn shop burglary turns deadly when a stolen item ends up in the wrong hands.</h2>
+          <p class="blurb">Get <em>The Fence</em> — an exclusive dark Southwestern crime story by J. Edward Hunter — free when you join the dispatch for new fiction, craft notes, and regional suspense.</p>
+          <div class="subscribe" style="margin-top:1.6rem">
+            <form class="kit-form sub-form" novalidate>
+              <input type="email" class="kit-email" placeholder="you@example.com" aria-label="Email address" autocomplete="email" required>
+              <button class="btn" type="submit">Send Me the Free Story <span class="arw" aria-hidden="true">→</span></button>
+            </form>
+            <p class="sub-note kit-msg" aria-live="polite">No spam. Unsubscribe anytime.</p>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -1028,319 +542,6 @@ body.chromeless .site-head{display:none}
   </div>
 </footer>
 
-<script>
-(function(){
-  var routes = {
-    ''             : ['home',       'J. Edward Hunter — Author'],
-    '#/'           : ['home',       'J. Edward Hunter — Author'],
-    '#/stories'    : ['stories',    'Stories — J. Edward Hunter'],
-    '#/dispatch'   : ['dispatch',   'The Dispatch — J. Edward Hunter'],
-    '#/about'      : ['about',      'About — J. Edward Hunter'],
-    '#/free-story' : ['free-story', 'Get The Fence, Free — J. Edward Hunter']
-  };
-
-  var MAGNET_KEY = 'jeh-magnet-dismissed';
-  var magnetModal = document.getElementById('magnetModal');
-
-  function closeMagnetModal(){
-    if(!magnetModal) return;
-    magnetModal.classList.remove('open');
-    magnetModal.setAttribute('aria-hidden','true');
-    document.body.style.overflow = '';
-  }
-
-  function dismissMagnetModal(){
-    try{ localStorage.setItem(MAGNET_KEY, '1'); }catch(e){}
-    closeMagnetModal();
-  }
-
-  /* ----------------------------------------------------------
-     DISPATCH FEED
-     Substack serves RSS but sends no CORS header, so the browser
-     cannot read the feed directly. This calls a same-origin
-     endpoint (see api/dispatch.js) which proxies and caches it.
-     If the call fails for any reason, the static cards already in
-     the HTML stay exactly as they are — the section never empties.
-     ---------------------------------------------------------- */
-  var FEED_ENDPOINT = '/api/dispatch';
-
-  function fmtDate(d){
-    return d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
-  }
-
-  function buildCard(post){
-    var a = document.createElement('a');
-    a.className = 'card';
-    a.href = post.link;
-    a.rel = 'noopener';
-
-    var date = document.createElement('span');
-    date.className = 'date';
-    date.textContent = fmtDate(new Date(post.date));
-
-    var title = document.createElement('span');
-    title.className = 'ct';
-    title.textContent = post.title;
-
-    var excerpt = document.createElement('span');
-    excerpt.className = 'cx';
-    excerpt.textContent = post.excerpt;
-
-    var read = document.createElement('span');
-    read.className = 'cr';
-    read.innerHTML = 'Read <span class="arw" aria-hidden="true">&rarr;</span>';
-
-    a.append(date, title, excerpt, read);
-    return a;
-  }
-
-  function hydrateFeed(){
-    var mounts = document.querySelectorAll('[data-feed]');
-    if(!mounts.length) return;
-
-    fetch(FEED_ENDPOINT, {headers:{'Accept':'application/json'}})
-      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function(posts){
-        if(!Array.isArray(posts) || !posts.length) return; // keep the fallback
-        mounts.forEach(function(mount){
-          var limit = parseInt(mount.getAttribute('data-limit'),10) || 3;
-          var fresh = posts.slice(0,limit);
-
-          // If the feed matches what's already rendered, leave the DOM alone.
-          var current = mount.querySelector('.ct');
-          if(current && current.textContent.trim() === fresh[0].title) return;
-
-          var frag = document.createDocumentFragment();
-          fresh.forEach(function(p){ frag.appendChild(buildCard(p)); });
-
-          mount.style.transition = 'opacity .2s var(--ease)';
-          mount.style.opacity = '0';
-          setTimeout(function(){
-            mount.replaceChildren(frag);
-            mount.style.opacity = '1';
-          }, 200);
-        });
-      })
-      .catch(function(){ /* static cards remain */ });
-  }
-
-  hydrateFeed();
-
-  /* ----------------------------------------------------------
-     KIT EMAIL SIGNUP
-     Each .kit-form / .kit-msg pair posts to /api/subscribe, which
-     requires a Turnstile token. The script loads when someone first
-     touches a form, and a new widget is rendered per submit so the
-     single-use token is always fresh. Most people never see it.
-     ---------------------------------------------------------- */
-  // The site key is public by design. Localhost uses Cloudflare's test key.
-  var TURNSTILE_SITE_KEY = /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
-    ? '1x00000000000000000000AA'
-    : '0x4AAAAAAG-DcvXuNYJ-dx_V';
-  var FALLBACK_ERROR = 'Something went wrong — try again or email hello@jedwardhunter.com.';
-  var turnstileReady;
-
-  function loadTurnstile(){
-    if(!turnstileReady){
-      turnstileReady = new Promise(function(resolve, reject){
-        var s = document.createElement('script');
-        s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-        s.onload = function(){ resolve(window.turnstile); };
-        s.onerror = function(){
-          turnstileReady = null; // let the next submit try again
-          s.remove();
-          reject(new Error('Turnstile failed to load'));
-        };
-        document.head.appendChild(s);
-      });
-    }
-    return turnstileReady;
-  }
-
-  function getToken(form, onInteractive){
-    return loadTurnstile().then(function(turnstile){
-      var box = document.createElement('div');
-      box.className = 'sub-check';
-      form.appendChild(box);
-      var id;
-      return new Promise(function(resolve, reject){
-        id = turnstile.render(box, {
-          sitekey: TURNSTILE_SITE_KEY,
-          action: 'subscribe',
-          theme: 'dark',
-          size: box.clientWidth < 300 ? 'compact' : 'flexible',
-          appearance: 'interaction-only',
-          retry: 'never',
-          'response-field': false,
-          callback: resolve,
-          'before-interactive-callback': onInteractive,
-          'error-callback': function(code){
-            reject(new Error('Turnstile error ' + code));
-            return true;
-          }
-        });
-      }).finally(function(){
-        if(id) turnstile.remove(id);
-        box.remove();
-      });
-    });
-  }
-
-  document.querySelectorAll('.kit-form').forEach(function(kitForm){
-    var kitMsg = kitForm.parentElement.querySelector('.kit-msg');
-    var button = kitForm.querySelector('button');
-    var emailInput = kitForm.querySelector('.kit-email');
-
-    kitForm.addEventListener('focusin', function(){
-      loadTurnstile().catch(function(){ /* retried on submit */ });
-    }, {once:true});
-
-    kitForm.addEventListener('submit', function(e){
-      e.preventDefault();
-      if(button.disabled) return;
-      var email = emailInput.value.trim();
-      if(!email) return;
-      if(!emailInput.checkValidity()){
-        kitMsg.textContent = 'Please enter a valid email address.';
-        return;
-      }
-      button.disabled = true;
-      kitMsg.textContent = 'One moment…';
-
-      getToken(kitForm, function(){
-        kitMsg.textContent = 'Please complete the quick check above.';
-      })
-      .then(function(token){
-        kitMsg.textContent = 'One moment…';
-        return fetch('/api/subscribe', {
-          method: 'POST',
-          headers: {'Content-Type':'application/json'},
-          body: JSON.stringify({email: email, token: token})
-        });
-      })
-      .then(function(r){
-        return r.json().then(function(data){
-          if(r.ok){
-            kitForm.style.display = 'none';
-            kitMsg.textContent = 'Almost there — check your inbox and click the link to confirm.';
-            // Signing up from anywhere (a page section or the modal) satisfies
-            // the offer, so the modal shouldn't nag this browser again. Leave
-            // an open modal up so its confirmation message can be read.
-            try{ localStorage.setItem(MAGNET_KEY, '1'); }catch(e){}
-            return;
-          }
-          // 4xx messages are written for the visitor; 5xx ones are not.
-          kitMsg.textContent = r.status < 500 && data.error ? data.error : FALLBACK_ERROR;
-          button.disabled = false;
-        });
-      })
-      .catch(function(){
-        kitMsg.textContent = FALLBACK_ERROR;
-        button.disabled = false;
-      });
-    });
-  });
-
-  // Lead magnet modal: close controls + first-load reveal.
-  if(magnetModal){
-    magnetModal.querySelectorAll('[data-modal-close]').forEach(function(el){
-      el.addEventListener('click', dismissMagnetModal);
-    });
-    document.addEventListener('keydown', function(e){
-      if(e.key === 'Escape' && magnetModal.classList.contains('open')) dismissMagnetModal();
-    });
-
-    var alreadyDismissed;
-    try{ alreadyDismissed = !!localStorage.getItem(MAGNET_KEY); }catch(e){ alreadyDismissed = false; }
-
-    if(!alreadyDismissed){
-      setTimeout(function(){
-        var stillClear;
-        try{ stillClear = !localStorage.getItem(MAGNET_KEY); }catch(e){ stillClear = true; }
-        // Skip on /free-story — that page is already this exact offer,
-        // distraction-free, so a modal on top of it would be redundant.
-        if(stillClear && location.hash.indexOf('free-story') === -1){
-          magnetModal.classList.add('open');
-          magnetModal.setAttribute('aria-hidden','false');
-          document.body.style.overflow = 'hidden';
-        }
-      }, 1500);
-    }
-  }
-
-  // Description / Praise tab toggle on stories page
-  document.querySelectorAll('.tab-bar').forEach(function(bar){
-    bar.querySelectorAll('.tab-btn').forEach(function(btn){
-      btn.addEventListener('click', function(){
-        var target = btn.getAttribute('aria-controls');
-        bar.querySelectorAll('.tab-btn').forEach(function(b){
-          b.classList.remove('active');
-          b.setAttribute('aria-selected','false');
-        });
-        btn.classList.add('active');
-        btn.setAttribute('aria-selected','true');
-        var feature = bar.closest('.feature-body');
-        feature.querySelectorAll('.tab-panel').forEach(function(p){
-          p.classList.toggle('hidden', p.id !== target);
-        });
-      });
-    });
-  });
-
-  // stagger the hero words in reading order
-  document.querySelectorAll('.hero-line .w').forEach(function(w,i){
-    w.style.setProperty('--d', (60 + i * 34) + 'ms');
-  });
-
-  var nav = document.getElementById('nav');
-  var burger = document.querySelector('.burger');
-
-  burger.addEventListener('click', function(){
-    var open = nav.classList.toggle('open');
-    burger.setAttribute('aria-expanded', String(open));
-    burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-  });
-
-  var io = 'IntersectionObserver' in window
-    ? new IntersectionObserver(function(entries){
-        entries.forEach(function(e){
-          if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
-        });
-      }, {rootMargin:'0px 0px -8% 0px', threshold:.08})
-    : null;
-
-  function reveal(scope){
-    var items = scope.querySelectorAll('.rv');
-    if(!io){ items.forEach(function(n){ n.classList.add('in'); }); return; }
-    items.forEach(function(n){ io.observe(n); });
-  }
-
-  function render(){
-    var key = location.hash || '';
-    var route = routes[key] || routes['#/'];
-
-    document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
-    var page = document.getElementById('page-' + route[0]);
-    page.classList.add('active');
-    document.title = route[1];
-    document.body.classList.toggle('chromeless', route[0] === 'free-story');
-    if(route[0] === 'free-story') closeMagnetModal();
-
-    document.querySelectorAll('[data-nav]').forEach(function(a){
-      if(a.getAttribute('data-nav') === route[0]) a.setAttribute('aria-current','page');
-      else a.removeAttribute('aria-current');
-    });
-
-    nav.classList.remove('open');
-    burger.setAttribute('aria-expanded','false');
-    window.scrollTo(0,0);
-    reveal(page);
-  }
-
-  window.addEventListener('hashchange', render);
-  render();
-  reveal(document.querySelector('.site-foot'));
-})();
-</script>
+<script src="/site.js"></script>
 </body>
 </html>
